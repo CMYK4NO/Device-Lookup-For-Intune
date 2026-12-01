@@ -13,6 +13,8 @@ struct SearchResultRow: Identifiable, Equatable, Sendable {
     let runState: String
     let lastUpdated: Date?
 
+    var lastUpdatedSort: Date { lastUpdated ?? .distantPast }
+
     static func make(item: GraphItem<RunState>, device: ManagedDevice, config: OSSourceConfig, script: ScriptSummary) -> SearchResultRow {
         let state = item.value
         let fields = RunStateFields(raw: item.raw, config: config)

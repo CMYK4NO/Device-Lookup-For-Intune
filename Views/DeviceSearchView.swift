@@ -7,6 +7,8 @@ struct DeviceSearchView: View {
     @State private var exportError: String?
     @State private var tab = StatusTab.compliance
     @State private var resultSelection: String?
+    @State private var devicesSortOrder: [KeyPathComparator<ManagedDevice>] = []
+    @State private var resultsSortOrder: [KeyPathComparator<SearchResultRow>] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -70,8 +72,6 @@ struct DeviceSearchView: View {
                 }
                 .fixedSize()
                 Spacer()
-                Button("Export CSV") { export() }
-                    .disabled(model.isSearching || (shownPart == nil && model.visibleRows.isEmpty))
                 if model.isSearching { ProgressView().controlSize(.small) }
                 if let status = model.statusText { Text(status).foregroundStyle(.secondary) }
             }
@@ -112,19 +112,19 @@ struct DeviceSearchView: View {
         if !model.devices.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Devices in Intune (\(model.visibleDevices.count))").font(.headline)
-                Table(model.visibleDevices, selection: selection) {
-                    TableColumn("Device") { Text($0.deviceName ?? $0.id) }
-                    TableColumn("OS") { Text($0.operatingSystem ?? "") }
-                    TableColumn("OS version") { Text($0.osVersion ?? "") }
-                    TableColumn("Last check-in") { Text(format($0.lastCheckIn)) }
-                    TableColumn("Enrolled") { Text(format($0.enrolled)) }
-                    TableColumn("Serial") { Text($0.serialNumber ?? "") }
+                Table(sortedDevices, selection: selection, sortOrder: $devicesSortOrder) {
+                    TableColumn("Device", value: \.nameSort) { Text($0.deviceName ?? $0.id) }
+                    TableColumn("OS", value: \.osSort) { Text($0.operatingSystem ?? "") }
+                    TableColumn("OS version", value: \.osVersionSort) { Text($0.osVersion ?? "") }
+                    TableColumn("Last check-in", value: \.lastCheckInSort) { Text(format($0.lastCheckIn)) }
+                    TableColumn("Enrolled", value: \.enrolledSort) { Text(format($0.enrolled)) }
+                    TableColumn("Serial", value: \.serialSort) { Text($0.serialNumber ?? "") }
                 }
                 .contextMenu(forSelectionType: String.self) { ids in
-                    CopyMenu(rows: model.visibleDevices.filter { ids.contains($0.id) }.map(\.copyFields))
+                    CopyMenu(rows: sortedDevices.filter { ids.contains($0.id) }.map(\.copyFields))
                 }
                 .onCopyCommand {
-                    TableText.items(for: model.visibleDevices.filter { model.selection.contains($0.id) }.map(\.copyFields))
+                    TableText.items(for: sortedDevices.filter { model.selection.contains($0.id) }.map(\.copyFields))
                 }
                 .frame(height: min(CGFloat(model.visibleDevices.count) * 28 + 36, 300))
             }
@@ -141,8 +141,19 @@ struct DeviceSearchView: View {
 
     @ViewBuilder private var statusPanel: some View {
         if !model.selectedDevices.isEmpty {
-            DeviceStatusPanelView(model: model.status, tab: $tab, devices: model.selectedDevices, load: loadStatus) { attributesPanel }
+            DeviceStatusPanelView(model: model.status, tab: $tab, devices: model.selectedDevices, load: loadStatus, canExport: canExport, export: export) { attributesPanel }
+        } else if !model.visibleRows.isEmpty {
+            HStack {
+                Spacer()
+                Button("Export CSV", action: export).disabled(!canExport)
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
+    }
+
+    private var canExport: Bool {
+        !model.isSearching && (shownPart != nil || !model.visibleRows.isEmpty)
     }
 
     /// The attributes of the selected devices' OS; only the ticked ones are read.
@@ -189,23 +200,27 @@ struct DeviceSearchView: View {
     /// Right-click a row to copy one column or the whole row; ⌘C copies the selected row. Cells stay plain text, because
     /// selectable text in a cell takes the click that selects the row.
     private var flatTable: some View {
-        Table(model.visibleRows, selection: $resultSelection) {
-            TableColumn("Custom Attribute") { Text($0.attribute) }
-            TableColumn("Device") { Text($0.deviceName) }
-            TableColumn("OS") { Text($0.os) }
-            TableColumn("Serial") { Text($0.serial) }
-            TableColumn("Value") { ValueCell(value: $0.value) }
+        Table(sortedRows, selection: $resultSelection, sortOrder: $resultsSortOrder) {
+            TableColumn("Custom Attribute", value: \.attribute) { Text($0.attribute) }
+            TableColumn("Device", value: \.deviceName) { Text($0.deviceName) }
+            TableColumn("OS", value: \.os) { Text($0.os) }
+            TableColumn("Serial", value: \.serial) { Text($0.serial) }
+            TableColumn("Value", value: \.value) { ValueCell(value: $0.value) }
                 .width(min: 120, ideal: resultValueWidth)
-            TableColumn("Result") { Text($0.runState) }
-            TableColumn("Date") { Text(format($0.lastUpdated)) }
+            TableColumn("Result", value: \.runState) { Text($0.runState) }
+            TableColumn("Date", value: \.lastUpdatedSort) { Text(format($0.lastUpdated)) }
         }
         .contextMenu(forSelectionType: String.self) { ids in
-            CopyMenu(rows: model.visibleRows.filter { ids.contains($0.id) }.map(\.copyFields))
+            CopyMenu(rows: sortedRows.filter { ids.contains($0.id) }.map(\.copyFields))
         }
         .onCopyCommand {
-            TableText.items(for: model.visibleRows.filter { $0.id == resultSelection }.map(\.copyFields))
+            TableText.items(for: sortedRows.filter { $0.id == resultSelection }.map(\.copyFields))
         }
     }
+
+    /// The tables keep Intune's order until a column header is clicked.
+    private var sortedDevices: [ManagedDevice] { model.visibleDevices.sorted(using: devicesSortOrder) }
+    private var sortedRows: [SearchResultRow] { model.visibleRows.sorted(using: resultsSortOrder) }
 
     private var resultValueWidth: CGFloat {
         ValueCell.idealWidth(for: model.visibleRows.lazy.map(\.value))

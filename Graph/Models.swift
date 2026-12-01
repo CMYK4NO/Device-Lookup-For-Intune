@@ -18,6 +18,14 @@ struct ManagedDevice: Decodable, Equatable, Identifiable {
 extension ManagedDevice {
     var lastCheckIn: Date? { GraphDate.parse(lastSyncDateTime) }
     var enrolled: Date? { GraphDate.parse(enrolledDateTime) }
+
+    /// Non-optional keys for the sortable devices table; a missing value sorts first.
+    var nameSort: String { deviceName ?? id }
+    var osSort: String { operatingSystem ?? "" }
+    var osVersionSort: String { osVersion ?? "" }
+    var serialSort: String { serialNumber ?? "" }
+    var lastCheckInSort: Date { lastCheckIn ?? .distantPast }
+    var enrolledSort: Date { enrolled ?? .distantPast }
 }
 
 /// A custom attribute script, remediation or compliance script. Fields differ per OS, so all but `id` are optional.

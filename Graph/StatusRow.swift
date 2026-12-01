@@ -17,6 +17,7 @@ struct StatusRow: Identifiable, Equatable {
     /// When the device last reported a compliance policy, when an app's install status last changed, or when a profile's
     /// status was last updated (Intune keeps no install date for profiles).
     var date: Date? = nil
+    var dateSort: Date { date ?? .distantPast }
 }
 
 enum StatusRows {

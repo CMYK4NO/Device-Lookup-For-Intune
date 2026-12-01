@@ -72,4 +72,11 @@ final class StatusRowTests: XCTestCase {
         XCTAssertEqual(Set(compliance.map(\.id)).count, 2)
         XCTAssertEqual(StatusRows.make(.configuration, devices: [device], statuses: ["d1": status]).map(\.user), ["b@x.com"])
     }
+
+    func testRowsSortByDateWithMissingDatesFirst() {
+        let dated = StatusRow(id: "1", device: "A", os: "", serial: "", name: "App", version: "", state: "", date: Date(timeIntervalSince1970: 100))
+        let undated = StatusRow(id: "2", device: "B", os: "", serial: "", name: "App", version: "", state: "")
+        XCTAssertEqual([dated, undated].sorted(using: [KeyPathComparator(\StatusRow.dateSort)]).map(\.id), ["2", "1"])
+        XCTAssertEqual([undated, dated].sorted(using: [KeyPathComparator(\StatusRow.device, order: .reverse)]).map(\.id), ["2", "1"])
+    }
 }

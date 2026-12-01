@@ -27,4 +27,14 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(script.id, "s1")
         XCTAssertNil(script.displayName)
     }
+
+    func testDeviceSortKeysPutMissingValuesFirst() {
+        let named = ManagedDevice(id: "1", deviceName: "B", serialNumber: "S", userPrincipalName: nil, operatingSystem: "macOS", osVersion: "14", azureADDeviceId: nil, lastSyncDateTime: "2026-01-02T00:00:00Z")
+        let bare = ManagedDevice(id: "2", deviceName: nil, serialNumber: nil, userPrincipalName: nil, operatingSystem: nil, osVersion: nil, azureADDeviceId: nil)
+        let byName = [named, bare].sorted(using: [KeyPathComparator(\ManagedDevice.nameSort)])
+        XCTAssertEqual(byName.map(\.id), ["2", "1"], "a device without a name sorts by its id")
+        let byCheckIn = [named, bare].sorted(using: [KeyPathComparator(\ManagedDevice.lastCheckInSort, order: .reverse)])
+        XCTAssertEqual(byCheckIn.map(\.id), ["1", "2"])
+        XCTAssertEqual(bare.serialSort, "")
+    }
 }

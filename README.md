@@ -2,6 +2,7 @@
 
 A native macOS app for Intune administrators. Look up a user by UPN, or a device by name or serial number, and see its compliance, configuration, app and custom attribute status for macOS, Windows and Linux. Read-only by default, everything runs locally: no server, no account other than your own Entra sign-in, no client secret, and no third-party dependencies.
 
+![Search by UPN](docs/images/search-upn.png)
 
 *Search a user, pick the devices, tick the attributes to read. Replace the screenshots in `docs/images/` with your own.*
 
@@ -14,6 +15,24 @@ A native macOS app for Intune administrators. Look up a user by UPN, or a device
 - **Inspect** a row: the full value, the Intune inventory serial and OS, and the raw JSON.
 - **Export CSV** from either screen: UTF-8 with BOM, RFC 4180 quoting, ISO 8601 dates, and formula-injection protection for Excel and Numbers.
 - **Passwords and keys** (optional): reveal and rotate the FileVault key, macOS LAPS, Windows LAPS and BitLocker keys, with explicit confirmation. See [Passwords and keys](#passwords-and-keys).
+
+## Screenshots
+
+| Sign in | Search by UPN |
+|---|---|
+| ![Sign in](docs/images/sign-in.png) | ![Search by UPN](docs/images/search-upn.png) |
+
+| Attribute results | Row inspector (raw JSON) |
+|---|---|
+| ![Attribute results](docs/images/attributes.png) | ![Row inspector](docs/images/raw-json.png) |
+
+| Device status | Passwords and keys |
+|---|---|
+| ![Device status](docs/images/device-status.png) | ![Passwords and keys](docs/images/passwords-keys.png) |
+
+| Compliance | Settings |
+|---|---|
+| ![Compliance](docs/images/compliance.png) | ![Settings](docs/images/settings.png) |
 
 ## Requirements
 
@@ -67,7 +86,7 @@ The built-in *Read Only Operator* role covers both. A missing permission or role
 ## Using the app
 
 1. **Sign in** with *Sign in with Microsoft*. The browser opens; the app appears once you are signed in. The **Account** page shows who is signed in and has *Sign out*.
-2. **Search by UPN** or **Search by Device**, press Search, select one or more devices, tick the attributes you want and choose **Read**. The results table shows Custom Attribute, Device, OS, Serial, Value, Result and Date, with an OS filter.
+2. **Search by UPN** or **Search by Device**, press Search, select one or more devices, tick the attributes you want and choose **Read**. The results table shows Custom Attribute, Device, OS, Serial, Value, Result and Date, with an OS filter. Click a column header to sort any table (devices, results, compliance, configuration, managed apps). Export CSV is on the Device status line.
 3. **Attributes** (sidebar): open macOS, Windows or Linux and select an attribute to load every device's result. Sort, filter by run state, and search by device, user, serial, OS version or value.
 4. **Device status**: selecting devices in a search shows tabs for *Compliance*, *Configuration*, *Managed apps* and *Attributes*. Each tab is read when you open it, because Intune throttles quickly.
 5. **Sidebar sections**: General (Account), Search (UPN, Device), then Compliance, Configurations, Managed Apps and Attributes, each with macOS, Windows and Linux.

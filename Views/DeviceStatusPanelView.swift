@@ -30,13 +30,17 @@ struct DeviceStatusPanelView<Attributes: View>: View {
     @Binding var tab: StatusTab
     let devices: [ManagedDevice]
     let load: (StatusPart) -> Void
+    let canExport: Bool
+    let export: () -> Void
     let attributes: Attributes
 
-    init(model: DeviceStatusViewModel, tab: Binding<StatusTab>, devices: [ManagedDevice], load: @escaping (StatusPart) -> Void, @ViewBuilder attributes: () -> Attributes) {
+    init(model: DeviceStatusViewModel, tab: Binding<StatusTab>, devices: [ManagedDevice], load: @escaping (StatusPart) -> Void, canExport: Bool, export: @escaping () -> Void, @ViewBuilder attributes: () -> Attributes) {
         _model = ObservedObject(wrappedValue: model)
         _tab = tab
         self.devices = devices
         self.load = load
+        self.canExport = canExport
+        self.export = export
         self.attributes = attributes()
     }
 
@@ -51,6 +55,8 @@ struct DeviceStatusPanelView<Attributes: View>: View {
                 .labelsHidden()
                 .fixedSize()
                 if model.isLoading { ProgressView().controlSize(.small) }
+                Spacer()
+                Button("Export CSV", action: export).disabled(!canExport)
             }
             if let message = model.errorMessage {
                 Text(message).font(.caption).foregroundStyle(.red).textSelection(.enabled)

@@ -4,32 +4,36 @@ import SwiftUI
 struct StatusResultsView: View {
     let part: StatusPart
     let rows: [StatusRow]
+    /// The rows keep their order until a column header is clicked.
+    @State private var sortOrder: [KeyPathComparator<StatusRow>] = []
 
     var body: some View {
         switch part {
         case .compliance, .configuration:
             // The columns of an attribute's table, after the policy or profile the row is about.
-            Table(rows) {
-                TableColumn(part.itemTitle) { Text($0.name).textSelection(.enabled) }
-                TableColumn("Device") { Text($0.device).textSelection(.enabled) }
-                TableColumn("User (UPN)") { Text($0.user).textSelection(.enabled) }
-                TableColumn("Serial") { Text($0.serial).textSelection(.enabled) }
-                TableColumn("OS version") { Text($0.osVersion).textSelection(.enabled) }
-                TableColumn("Run state") { Text($0.state).textSelection(.enabled) }
-                TableColumn("Last updated") { Text(TableText.date($0.date)).textSelection(.enabled).help(dateHelp) }
+            Table(sortedRows, sortOrder: $sortOrder) {
+                TableColumn(part.itemTitle, value: \.name) { Text($0.name).textSelection(.enabled) }
+                TableColumn("Device", value: \.device) { Text($0.device).textSelection(.enabled) }
+                TableColumn("User (UPN)", value: \.user) { Text($0.user).textSelection(.enabled) }
+                TableColumn("Serial", value: \.serial) { Text($0.serial).textSelection(.enabled) }
+                TableColumn("OS version", value: \.osVersion) { Text($0.osVersion).textSelection(.enabled) }
+                TableColumn("Run state", value: \.state) { Text($0.state).textSelection(.enabled) }
+                TableColumn("Last updated", value: \.dateSort) { Text(TableText.date($0.date)).textSelection(.enabled).help(dateHelp) }
             }
         case .apps:
-            Table(rows) {
-                TableColumn("Device") { Text($0.device).textSelection(.enabled) }
-                TableColumn("OS") { Text($0.os).textSelection(.enabled) }
-                TableColumn("Serial") { Text($0.serial).textSelection(.enabled) }
-                TableColumn("App") { Text($0.name).textSelection(.enabled) }
-                TableColumn("Version") { Text($0.version).textSelection(.enabled) }
-                TableColumn("Status") { Text($0.state).textSelection(.enabled) }
-                TableColumn("Date") { Text(TableText.date($0.date)).textSelection(.enabled).help(dateHelp) }
+            Table(sortedRows, sortOrder: $sortOrder) {
+                TableColumn("Device", value: \.device) { Text($0.device).textSelection(.enabled) }
+                TableColumn("OS", value: \.os) { Text($0.os).textSelection(.enabled) }
+                TableColumn("Serial", value: \.serial) { Text($0.serial).textSelection(.enabled) }
+                TableColumn("App", value: \.name) { Text($0.name).textSelection(.enabled) }
+                TableColumn("Version", value: \.version) { Text($0.version).textSelection(.enabled) }
+                TableColumn("Status", value: \.state) { Text($0.state).textSelection(.enabled) }
+                TableColumn("Date", value: \.dateSort) { Text(TableText.date($0.date)).textSelection(.enabled).help(dateHelp) }
             }
         }
     }
+
+    private var sortedRows: [StatusRow] { rows.sorted(using: sortOrder) }
 
     /// What the date in a row means, shown on hover.
     private var dateHelp: String {
